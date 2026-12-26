@@ -13,7 +13,10 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:
 header{position:fixed;left:20px;right:20px;top:16px;pointer-events:none;text-shadow:0 1px 16px #0009,0 0 2px #0007}
 h1{font:600 clamp(28px,5.4vw,46px)/1.05 "Cormorant SC",Georgia,serif;margin:0}
 #msg{margin:4px 0 0;font-size:16px}
-#load{position:fixed;inset:auto 20px 50%;height:4px;background:#fff2;border-radius:2px;max-width:420px;margin:auto}#load i{display:block;height:100%;width:0;background:var(--sun);border-radius:2px}
+#cover{position:fixed;inset:0;z-index:20;display:grid;align-content:center;justify-items:center;gap:20px;padding:24px;text-align:center;background:radial-gradient(120% 80% at 50% 100%,#6b5a4c 0,#33393d 45%,#20282e 100%);transition:opacity .8s}#cover.off{opacity:0;pointer-events:none}
+#cover h2{font:600 clamp(34px,7vw,60px)/1.05 "Cormorant SC",Georgia,serif;margin:0;text-wrap:balance}#step{margin:0;font-size:17px;min-height:1.4em}
+#load{width:min(420px,78vw);height:5px;background:#fff3;border-radius:3px;overflow:hidden}#load i{display:block;height:100%;width:0;background:var(--sun);border-radius:3px;transition:width .3s}
+#guests{position:fixed;left:50%;bottom:86px;transform:translateX(-50%);margin:0;padding:8px 14px 10px;font-size:15px;white-space:nowrap;background:#1b2024cc;border-radius:12px;overflow:hidden;z-index:1;pointer-events:none}#guests::after{content:'';position:absolute;left:0;bottom:0;height:3px;width:var(--k,0%);background:var(--sun);transition:width .4s}#guests.low{left:20px;bottom:auto;top:72px;transform:none}
 #room{margin:0;font:600 clamp(22px,4vw,32px)/1.1 'Cormorant SC',Georgia,serif}
 #act{position:fixed;right:18px;bottom:104px;padding:0 22px;background:var(--sun);color:#221608;min-height:48px;box-shadow:0 4px 18px #0006}
 #stick{position:fixed;left:20px;bottom:92px;width:116px;height:116px;border-radius:50%;background:#1b202466;border:2px solid #ffffff40;pointer-events:none}#stick i{position:absolute;left:33px;top:33px;width:46px;height:46px;border-radius:50%;background:#f4efe6cc}
@@ -37,7 +40,6 @@ svg{width:26px;height:26px;fill:none;flex:none;display:block}
 .g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.g button{min-height:62px;display:grid;justify-items:center;align-content:center;gap:5px;font-size:14px}
 .set{display:grid;gap:6px}.set button,#tour{width:100%;display:flex;align-items:center;gap:12px;padding:0 14px;min-height:50px;text-align:left}.set b{margin-left:auto;font-weight:500;opacity:.8}#tour{margin-bottom:12px;background:#6f3b22}#tour:hover{background:#82472a}#tour[aria-pressed=true]{background:var(--sun)}
 #cred{margin:0 2px;font-size:14px;line-height:1.45;opacity:.85}#cred a{color:var(--sun)}
-#go{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);min-height:54px;padding:0 28px;font-size:18px;background:var(--sun);color:#221608;box-shadow:0 6px 24px #0007;display:flex;align-items:center;gap:10px}#go:hover{background:#ffcb8e}
 #rideb{position:fixed;right:18px;bottom:96px}#rideb button{min-height:60px;padding:0 22px;background:var(--sun);color:#221608}
 #fade{position:fixed;inset:0;background:#0c0f12;opacity:0;pointer-events:none}
 button{font:700 15px/1.1 "Alegreya Sans",system-ui,sans-serif;color:var(--ink);background:#ffffff14;border:0;border-radius:9px;min-height:44px;padding:4px;cursor:pointer}
@@ -55,11 +57,11 @@ button:hover{background:#ffffff26}button:disabled{opacity:.45;cursor:default}but
 @media (max-width:640px){header{padding-right:128px}#top{display:grid;grid-template-columns:48px 48px}#chest{grid-column:2;grid-row:2}body:has(#panel:not([hidden])) #chest{visibility:hidden}}
 </style></head><body>
 <canvas id="c" aria-label="3D model of a stone castle on a cliff above the clouds"></canvas>
-<header><h1>Castle above the clouds</h1><p id="room" hidden></p><p id="msg" aria-live="polite">Loading the model</p></header>
-<div id="load"><i></i></div>
+<header><h1>Castle above the clouds</h1><p id="room" hidden></p><p id="msg" aria-live="polite"></p></header>
+<div id="cover"><h2>Castle above the clouds</h2><div id="load"><i></i></div><p id="step" role="status">Opening the clouds</p></div><p id="guests" hidden role="status"><span></span></p>
 <button id="act" hidden></button>
 <div id="stick" hidden><i></i></div><div id="ud" hidden><button id="up">Up</button><button id="dn">Down</button></div>
-<div id="rideb" hidden><button id="fire">Breathe fire</button></div><button id="go" hidden data-i="gate">Walk inside</button><div id="fade"></div>
+<div id="rideb" hidden><button id="fire">Breathe fire</button></div><div id="fade"></div>
 <div id="top" hidden><button id="chest" aria-label="Your chest" title="Your chest"></button><button id="sunq" aria-label="Change the time of day" title="Time of day"></button><button id="menu" aria-expanded="false" aria-controls="panel" aria-label="Menu" title="Menu"></button></div>
 <section id="talk" hidden role="dialog" aria-labelledby="who"><h2 id="who"></h2><button id="shut" aria-label="Stop talking">&times;</button><p id="say"><span id="full" aria-live="polite"></span><span id="line" aria-hidden="true"></span></p><div id="next" hidden>Go on</div><div id="ans"></div></section>
 <nav id="panel" hidden aria-label="Menu"><div id="tabs" role="tablist"><button role="tab" data-t="t1" aria-selected="true">Places</button><button role="tab" data-t="t2" aria-selected="false">Views</button><button role="tab" data-t="t4" aria-selected="false">Dragon</button><button role="tab" data-t="t6" aria-selected="false">Chest</button><button role="tab" data-t="t5" aria-selected="false">Quests</button><button role="tab" data-t="t3" aria-selected="false">Settings</button></div>
@@ -79,7 +81,7 @@ const boot=async()=>{
 T=await import('three');({OrbitControls}=await import('three/addons/controls/OrbitControls.js'));
 /* ---------- load ---------- */
 const files=['rock','wall','trim','roof','grass'].flatMap(n=>['c','n','r'].map(k=>n+'_'+k+'.jpg')).concat(['fir.webp','firn.webp','sky_golden.jpg','sky_day.jpg','sky_night.jpg']);
-let got=0;const TOTAL=30628181,tick=n=>{got+=n;const i=$('#load i');if(i)i.style.width=Math.min(99,got/TOTAL*100)+'%'};
+let got=0;const step=t=>{const e=$('#step');if(e)e.textContent=t},TOTAL=30628181,tick=n=>{got+=n;const i=$('#load i');if(i)i.style.width=Math.min(99,got/TOTAL*100)+'%'};
 const bytes=async u=>{const r=await fetch(u);if(!r.ok)throw Error(u+' '+r.status);const rd=r.body.getReader(),ch=[];let n=0;for(;;){const{done,value}=await rd.read();if(done)break;ch.push(value);n+=value.length;tick(value.length)}const o=new Uint8Array(n);n=0;for(const c of ch){o.set(c,n);n+=c.length}return o};
 const world=async f=>new Uint8Array(await new Response(new Blob([await bytes(f)]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
 const SMALL=matchMedia('(pointer:coarse)').matches,img={};const im=async f=>{const b=new Blob([await bytes(f)],{type:f.endsWith('webp')?'image/webp':'image/jpeg'});img[f.split('.')[0]]=await createImageBitmap(b,{imageOrientation:f.startsWith('sky')?'none':'flipY',premultiplyAlpha:'none',colorSpaceConversion:'none',...(SMALL&&/^(fig|act)_/.test(f)?{resizeWidth:1024,resizeHeight:1024,resizeQuality:'high'}:{})})};
@@ -262,7 +264,7 @@ let fly=null;const go=(i,now)=>{const[p,q]=VW[i],to=new T.Vector3(...p),tg=new T
 const spin=v=>{ctl.autoRotate=v;$('#spin').setAttribute('aria-pressed',v)};if(matchMedia('(prefers-reduced-motion:reduce)').matches)spin(false);
 ctl.addEventListener('start',()=>{fly=null;spin(false)});
 document.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>setLight(b.dataset.l));$('#sunq').onclick=()=>setLight({golden:'day',day:'night',night:'golden'}[cur]);document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{if(G&&G.mode!='look')G.set('look');spin(false);if(G)G.menu(false);go(+b.dataset.v)});$('#spin').onclick=()=>spin(!ctl.autoRotate);
-$('#load').remove();say('Drag to look around, pinch or scroll to zoom');setTimeout(()=>say(''),7000);
+step('Hanging the banners');
 /* ---------- loop ---------- */
 let last=0,n=0,acc=0,run=true;const orbit=dt=>{
  if(fly){fly.k=Math.min(1,fly.k+dt/2.4);const e=fly.k<.5?4*fly.k**3:1-Math.pow(2-2*fly.k,3)/2;const r0=fly.a.clone().sub(fly.c),r1=fly.b.clone().sub(fly.d),s0=new T.Spherical().setFromVector3(r0),s1=new T.Spherical().setFromVector3(r1);let dth=s1.theta-s0.theta;dth=Math.atan2(Math.sin(dth),Math.cos(dth));const m=new T.Spherical(s0.radius+(s1.radius-s0.radius)*e,s0.phi+(s1.phi-s0.phi)*e,s0.theta+dth*e);ctl.target.lerpVectors(fly.c,fly.d,e);cam.position.setFromSpherical(m).add(ctl.target);if(fly.k==1)fly=null}
@@ -276,7 +278,9 @@ const loop=t=>{if(!run)return;requestAnimationFrame(loop);const raw=t-last;last=
 window.__c={get G(){return G},async shot(o){run=false;if(o.l)setLight(o.l);if(o.f)await o.f;if(o.js)await new Function('G','cam','T','U','return (async()=>{'+o.js+'})()')(G,cam,T,U);if(o.p){cam.position.set(...o.p);ctl.target.set(...o.q);cam.lookAt(...o.q)}else if(o.v!=null)go(o.v,1);if(G&&G.inside(cam.position)){exI=1}else exI=0;shX=G&&G.mode=='walk'&&!exI?(cam.position.x>-30?1:.25):0;fin.uniforms.ex.value=LIGHT[cur].ex*(1+exI*IN[cur]+shX*SH[cur]);hist=0;if(o.sh)R.shadowMap.needsUpdate=true;for(let i=0;i<(o.n||6);i++)render()}};
 requestAnimationFrame(t=>{last=t;loop(t)});
 const kitA=await unpack('kit.bin'),kit={bytes:n=>{const e=kitA.H[n];return kitA.arr(Uint8Array,e)}},imB=async n=>{img[n]=await createImageBitmap(new Blob([kit.bytes(n)],{type:'image/jpeg'}),{imageOrientation:'flipY',premultiplyAlpha:'none',colorSpaceConversion:'none'})};
-const life=await import('./life.js');G=await life.start({T,H,L2:await unpack('life.bin'),X,U,scene,cam,cv,R,ctl,tex,img,im,imB,kit,arr,mesh,patch,std,mats,DSH,LIGHT,render,$,say,go,size,spin,built,c1m,c2m,bytes,unpack,getLight:()=>cur,lost:()=>{hist=0}});
+const life=await import('./life.js');G=await life.start({T,H,L2:await unpack('life.bin'),X,U,scene,cam,cv,R,ctl,tex,img,im,imB,kit,arr,mesh,patch,std,mats,DSH,LIGHT,render,$,say,go,size,spin,built,c1m,c2m,bytes,unpack,getLight:()=>cur,lost:()=>{hist=0},step});
+step('Opening the gate');await new Promise(r=>setTimeout(r,60));window.__got=got;
+await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));$('#load i').style.width='100%';const cv_=$('#cover');cv_.classList.add('off');setTimeout(()=>cv_.remove(),900);G.arrive();
 };
-boot().catch(e=>{console.error(e);say('The 3D model could not start on this device. '+(e.message||''))});
+boot().catch(e=>{console.error(e);const st=$('#step');(st?t=>{st.textContent=t;$('#load').remove()}:say)('The 3D model could not start on this device. '+(e.message||''))});
 </script></body></html>
